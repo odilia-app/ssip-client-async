@@ -27,6 +27,8 @@ Feature Flags
 - `tokio`: add support for the `tokio` runtime. This will pull in the `tokio` runtime along with support for its `tokio::io::Async*` traits.
 - `async-mio`: add support for the low-level `mio` polling mechanism.
 
+For use with the `zbus` DBus API, use the `dbus` feature.
+
 Example
 -------
 
