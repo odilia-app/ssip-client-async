@@ -66,7 +66,7 @@ impl fmt::Display for ClientScope {
 /// Priority
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub enum Priority {
     Progress,
     Notification,
@@ -97,7 +97,7 @@ impl fmt::Display for Priority {
 /// Punctuation mode.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub enum PunctuationMode {
     None,
     Some,
@@ -121,7 +121,7 @@ impl fmt::Display for PunctuationMode {
 /// Capital letters recognition mode.
 #[derive(Debug, Clone, Hash, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub enum CapitalLettersRecognitionMode {
     None,
     Spell,
@@ -144,7 +144,7 @@ impl fmt::Display for CapitalLettersRecognitionMode {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "kebab-case"))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub enum KeyName {
     Space,
     Underscore,
@@ -303,7 +303,7 @@ impl fmt::Display for KeyName {
 #[derive(Debug, Clone, Hash, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub enum NotificationType {
     Begin,
     End,
@@ -357,7 +357,7 @@ impl fmt::Display for EventType {
 /// Event identifier
 #[derive(Debug, Clone, Hash, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub struct EventId {
     // Message id
     pub message: String,
@@ -468,7 +468,7 @@ impl FromStr for SynthesisVoice {
 /// - 409 ERR RATE TOO HIGH
 #[derive(Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub struct StatusLine {
     pub code: ReturnCode,
     pub message: String,
@@ -549,7 +549,7 @@ pub type ClientStatus = ClientResult<StatusLine>;
 /// Client name
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub struct ClientName {
     pub user: String,
     pub application: String,
@@ -574,7 +574,7 @@ impl ClientName {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "lowercase"))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub enum CursorDirection {
     Backward,
     Forward,
@@ -594,7 +594,7 @@ impl fmt::Display for CursorDirection {
 #[derive(Debug, Clone, Eq, PartialEq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "lowercase"))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub enum SortDirection {
     Ascending,
     Descending,
@@ -614,7 +614,7 @@ impl fmt::Display for SortDirection {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub enum SortKey {
     ClientName,
     Priority,
@@ -640,7 +640,7 @@ impl fmt::Display for SortKey {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub enum Ordering {
     Text,
     SoundIcon,
@@ -680,7 +680,7 @@ impl fmt::Display for HistoryPosition {
 /// History client status
 #[derive(Debug, PartialEq, Eq, Clone, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "dbus", derive(zvariant::Type))]
+#[cfg_attr(feature = "dbus", derive(zbus::Type))]
 pub struct HistoryClientStatus {
     pub id: ClientId,
     pub name: String,
