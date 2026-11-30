@@ -1,36 +1,39 @@
 [package]
 name = "ssip-client-async"
-version = "0.15.0"
-rust-version = "1.81.0"
+version = "0.19.0"
+rust-version = "1.89.0"
 authors = ["Laurent Pelecq <lpelecq+rust@circoise.eu>", "Tait Hoyem <tait@tait.tech>"]
 edition = "2021"
 description = "Client API for Speech Dispatcher"
+readme = "../README.md"
 license = "MIT OR Apache-2.0"
+include = ["src/**/*", "LICENSE-*"]
 repository = "https://github.com/odilia-app/ssip-client-async/"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-ssip = { version = "0.3.0", path = "../ssip" }
-dirs = "4"
-log = { version = "0.4", features = ["max_level_debug", "release_max_level_info"] }
-mio = { version = "0.8", optional = true }
-tokio = { version = "1.0", features = ["io-util", "rt", "macros", "net"] }
-async-std = { version = "1.0", default-features = true }
+ssip = { version = "0.5.0", path = "../ssip" }
+log = { version = "0.4", default-features = false, optional = true }
+mio = { version = "1.0", optional = true }
+tokio = { version = "1.0", features = ["io-util", "rt", "macros", "net"], optional = true }
+async-net = { version = "2.0", optional = true, default-features = false }
+futures-lite = { version = "2.6.0", optional = true, default-features = false }
 
 [features]
+default = []
 dbus = ["ssip/dbus"]
 serde = ["ssip/serde"]
 async-mio = ["mio/net", "mio/os-poll"]
-tokio = ["tokio/io-util", "tokio/rt", "tokio/macros"]
-async-std = ["async-std/default"]
+tokio = ["dep:tokio"]
+async-io = ["dep:async-net", "dep:futures-lite"]
+log = ["dep:log"]
 
 [dev-dependencies]
-mio = { version = "0.8", features = ["os-poll", "os-ext"] }
+mio = { version = "1.0", features = ["os-poll", "os-ext"] }
 tokio = { version = "1.0", features = ["io-util", "rt"] }
-ssip-client-async = { path = ".", features = ["tokio", "async-std"] }
-async-std = { version = "1.0", default-features = true }
+ssip-client-async = { path = ".", features = ["tokio", "async-io"] }
 lazy_static = "1"
 popol = "1"
 tempfile = "3"
-
+smol-macros = "0.1.1"

@@ -3,7 +3,7 @@ use ssip_client_async::{fifo, ClientName, ClientResult, ClientScope, OK_LANGUAGE
 
 #[cfg(all(unix, not(feature = "async-mio")))]
 fn main() -> ClientResult<()> {
-    let mut client = fifo::Builder::new().build()?;
+    let mut client = fifo::synchronous::Builder::new().build()?;
     client
         .set_client_name(ClientName::new("joe", "hello"))?
         .check_client_name_set()?
@@ -14,9 +14,9 @@ fn main() -> ClientResult<()> {
         .check_receiving_data()?
         .send_line("你好")?
         .receive_message_id()?;
-    println!("message: {}", msg_id);
+    println!("message: {msg_id}");
     let volume = client.get_volume()?.receive_u8()?;
-    println!("volume: {}", volume);
+    println!("volume: {volume}");
     client.quit()?.receive()?;
     Ok(())
 }

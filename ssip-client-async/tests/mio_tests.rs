@@ -16,7 +16,7 @@ use std::{
 };
 
 #[cfg(feature = "async-mio")]
-use ssip_client::{client::Source, *};
+use ssip_client_async::{client::MioSource, client::Source, MioQueuedClient, *};
 
 #[cfg(feature = "async-mio")]
 mod server;
@@ -69,11 +69,11 @@ impl<'a, 'b> State<'a, 'b> {
 }
 
 #[cfg(feature = "async-mio")]
-fn basic_async_client_communication<S: Read + Write + Source>(
-    client: &mut QueuedClient<S>,
+fn basic_async_client_communication<S: Read + Write + Source + MioSource>(
+    client: &mut MioQueuedClient<S>,
 ) -> ClientResult<usize> {
-    let get_requests = vec![Request::GetOutputModule, Request::GetRate];
-    let get_answers = vec!["espeak", "10"];
+    let get_requests = [Request::GetOutputModule, Request::GetRate];
+    let get_answers = ["espeak", "10"];
     let mut state = State::new(get_requests.iter(), get_answers.iter());
 
     let mut poll = Poll::new()?;
@@ -98,7 +98,7 @@ fn basic_async_client_communication<S: Read + Write + Source>(
                     Response::LanguageSet => client.push(Request::Stop(MessageScope::Last)),
                     Response::Stopped => state.start_get = true,
                     Response::Get(val) => state.assert_answer(&val),
-                    result => panic!("Unexpected response: {:?}", result),
+                    result => panic!("Unexpected response: {result:?}"),
                 }
                 if let Some(request) = state.next_request() {
                     client.push(request.clone());
@@ -142,7 +142,11 @@ fn basic_async_unix_communication() -> ClientResult<()> {
     let socket_path = socket_dir.path().join("basic_async_communication.socket");
     assert!(!socket_path.exists());
     let handle = server::run_unix(&socket_path, &BASIC_COMMUNICATION)?;
-    let mut client = QueuedClient::new(fifo::Builder::new().path(&socket_path).build()?);
+    let mut client = MioQueuedClient::new(
+        fifo::asynchronous_mio::Builder::new()
+            .path(&socket_path)
+            .build()?,
+    );
     let countdown = basic_async_client_communication(&mut client)?;
     handle.join().unwrap().unwrap();
     socket_dir.close()?;
@@ -155,7 +159,8 @@ fn basic_async_unix_communication() -> ClientResult<()> {
 fn basic_async_tcp_communication() -> ClientResult<()> {
     let addr = "127.0.0.1:9999";
     let handle = server::run_tcp(addr, &BASIC_COMMUNICATION)?;
-    let mut client = QueuedClient::new(tcp::Builder::new(addr.parse().unwrap()).build()?);
+    let mut client =
+        MioQueuedClient::new(tcp::asynchronous_mio::Builder::new(addr.parse().unwrap()).build()?);
     let countdown = basic_async_client_communication(&mut client)?;
     handle.join().unwrap().unwrap();
     assert!(countdown > 0);

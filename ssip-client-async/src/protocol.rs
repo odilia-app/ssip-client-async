@@ -7,14 +7,13 @@
 // option. All files in the project carrying such notice may not be copied,
 // modified, or distributed except according to those terms.
 
+#[cfg(feature = "log")]
 use log::debug;
 use std::io::{self, BufRead, Write};
 
-#[cfg(any(feature = "async-std", doc))]
-use async_std::io::{
-    prelude::BufReadExt, BufRead as AsyncBufReadStd, Write as AsyncWriteStd, WriteExt,
-};
-#[cfg(any(feature = "tokio", doc))]
+#[cfg(feature = "async-io")]
+use futures_lite::io::{AsyncBufReadExt as AsyncBufReadSmol, AsyncWriteExt as AsyncWriteSmol};
+#[cfg(feature = "tokio")]
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncWrite, AsyncWriteExt};
 
 use std::str::FromStr;
@@ -74,7 +73,8 @@ where
 /// Write lines separated by CRLF.
 pub(crate) fn write_lines<W: Write + ?Sized>(output: &mut W, lines: &[&str]) -> ClientResult<()> {
     for line in lines.iter() {
-        debug!("SSIP(out): {}", line);
+        #[cfg(feature = "log")]
+        debug!("SSIP(out): {line}");
         output.write_all(line.as_bytes())?;
         output.write_all(b"\r\n")?;
     }
@@ -82,26 +82,28 @@ pub(crate) fn write_lines<W: Write + ?Sized>(output: &mut W, lines: &[&str]) -> 
 }
 
 /// Write lines (asyncronously) separated by CRLF.
-#[cfg(any(feature = "tokio", doc))]
+#[cfg(feature = "tokio")]
 pub(crate) async fn write_lines_tokio<W: AsyncWrite + Unpin + ?Sized>(
     output: &mut W,
     lines: &[&str],
 ) -> ClientResult<()> {
     for line in lines.iter() {
-        debug!("SSIP(out): {}", line);
+        #[cfg(feature = "log")]
+        debug!("SSIP(out): {line}");
         output.write_all(line.as_bytes()).await?;
         output.write_all(b"\r\n").await?;
     }
     Ok(())
 }
 /// Write lines (asyncronously) separated by CRLF.
-#[cfg(any(feature = "async-std", doc))]
-pub(crate) async fn write_lines_async_std<W: AsyncWriteStd + Unpin + ?Sized>(
+#[cfg(feature = "async-io")]
+pub(crate) async fn write_lines_smol<W: AsyncWriteSmol + Unpin + ?Sized>(
     output: &mut W,
     lines: &[&str],
 ) -> ClientResult<()> {
     for line in lines.iter() {
-        debug!("SSIP(out): {}", line);
+        #[cfg(feature = "log")]
+        debug!("SSIP(out): {line}");
         output.write_all(line.as_bytes()).await?;
         output.write_all(b"\r\n").await?;
     }
@@ -115,7 +117,7 @@ pub(crate) fn flush_lines<W: Write + ?Sized>(output: &mut W, lines: &[&str]) -> 
     Ok(())
 }
 /// Write lines separated by CRLF and flush the output asyncronously.
-#[cfg(any(feature = "tokio", doc))]
+#[cfg(feature = "tokio")]
 pub(crate) async fn flush_lines_tokio<W: AsyncWrite + Unpin + ?Sized>(
     output: &mut W,
     lines: &[&str],
@@ -125,12 +127,12 @@ pub(crate) async fn flush_lines_tokio<W: AsyncWrite + Unpin + ?Sized>(
     Ok(())
 }
 /// Write lines separated by CRLF and flush the output asyncronously.
-#[cfg(any(feature = "async-std", doc))]
-pub(crate) async fn flush_lines_async_std<W: AsyncWriteStd + Unpin + ?Sized>(
+#[cfg(feature = "async-io")]
+pub(crate) async fn flush_lines_smol<W: AsyncWriteSmol + Unpin + ?Sized>(
     output: &mut W,
     lines: &[&str],
 ) -> ClientResult<()> {
-    write_lines_async_std(output, lines).await?;
+    write_lines_smol(output, lines).await?;
     output.flush().await?;
     Ok(())
 }
@@ -154,7 +156,7 @@ fn parse_status_line(code: u16, line: &str) -> ClientStatus {
 }
 
 /// Read lines from server until a status line is found.
-#[cfg(any(feature = "tokio", doc))]
+#[cfg(feature = "tokio")]
 pub(crate) async fn receive_answer_tokio<W: AsyncBufRead + Unpin + ?Sized>(
     input: &mut W,
     mut lines: Option<&mut Vec<String>>,
@@ -162,6 +164,7 @@ pub(crate) async fn receive_answer_tokio<W: AsyncBufRead + Unpin + ?Sized>(
     loop {
         let mut line = String::new();
         input.read_line(&mut line).await.map_err(ClientError::Io)?;
+        #[cfg(feature = "log")]
         debug!("SSIP(in): {}", line.trim_end());
         match line.chars().nth(3) {
             Some(ch) => match ch {
@@ -183,14 +186,15 @@ pub(crate) async fn receive_answer_tokio<W: AsyncBufRead + Unpin + ?Sized>(
     }
 }
 /// Read lines from server until a status line is found.
-#[cfg(any(feature = "async-std", doc))]
-pub(crate) async fn receive_answer_async_std<W: AsyncBufReadStd + Unpin + ?Sized>(
+#[cfg(feature = "async-io")]
+pub(crate) async fn receive_answer_smol<W: AsyncBufReadSmol + Unpin + ?Sized>(
     input: &mut W,
     mut lines: Option<&mut Vec<String>>,
 ) -> ClientStatus {
     loop {
         let mut line = String::new();
         input.read_line(&mut line).await.map_err(ClientError::Io)?;
+        #[cfg(feature = "log")]
         debug!("SSIP(in): {}", line.trim_end());
         match line.chars().nth(3) {
             Some(ch) => match ch {
@@ -220,6 +224,7 @@ pub(crate) fn receive_answer<W: BufRead + ?Sized>(
     loop {
         let mut line = String::new();
         input.read_line(&mut line).map_err(ClientError::Io)?;
+        #[cfg(feature = "log")]
         debug!("SSIP(in): {}", line.trim_end());
         match line.chars().nth(3) {
             Some(ch) => match ch {
@@ -274,7 +279,7 @@ mod tests {
                 assert_eq!(409, status.code);
                 assert_eq!("RATE TOO HIGH", status.message);
             }
-            err => panic!("{}: invalid error", err),
+            err => panic!("{err}: invalid error"),
         }
     }
 

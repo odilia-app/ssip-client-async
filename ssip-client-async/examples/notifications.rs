@@ -5,7 +5,7 @@ use ssip_client_async::{
 
 #[cfg(all(unix, not(feature = "async-mio")))]
 fn main() -> ClientResult<()> {
-    let mut client = fifo::Builder::new().build()?;
+    let mut client = fifo::synchronous::Builder::new().build()?;
     client
         .set_client_name(ClientName::new("joe", "notifications"))?
         .check_client_name_set()?;
@@ -19,7 +19,7 @@ fn main() -> ClientResult<()> {
         .check_receiving_data()?
         .send_line("hello")?
         .receive_message_id()?;
-    println!("message identifier: {}", msg_id);
+    println!("message identifier: {msg_id}");
     loop {
         // Waiting for event
         match client.receive_event() {
@@ -33,7 +33,7 @@ fn main() -> ClientResult<()> {
                 }
             }
             Err(err) => {
-                eprintln!("error: {:?}", err);
+                eprintln!("error: {err:?}");
                 break;
             }
         }

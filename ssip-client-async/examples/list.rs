@@ -17,13 +17,13 @@ fn main() -> ClientResult<()> {
     }
 
     fn print_list(title: &str, values: &[String]) {
-        println!("{}:", title);
+        println!("{title}:");
         for val in values {
-            println!("- {}", val);
+            println!("- {val}");
         }
     }
 
-    let mut client = fifo::Builder::new().build()?;
+    let mut client = fifo::synchronous::Builder::new().build()?;
     client
         .set_client_name(ClientName::new("joe", "list"))?
         .check_client_name_set()?;
